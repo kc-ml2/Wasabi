@@ -140,6 +140,10 @@ export class WasabiModel {
         apiKey: auth.apiKey,
         headers: { ...options?.headers, ...auth.headers },
         env: auth.env,
+        // Pi's main-conversation requests set the same option, so a provider
+        // that supports session affinity can group Wasabi calls with the
+        // session that triggered them.
+        sessionId,
       });
     } catch (error) {
       record({ phase: "end", timestamp: new Date().toISOString(),

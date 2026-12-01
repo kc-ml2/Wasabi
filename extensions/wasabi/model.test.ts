@@ -46,6 +46,16 @@ test("records actual calls and complete outputs without request credentials", as
   expect(JSON.stringify(callLogs(h))).not.toContain("x-auth");
 });
 
+test("sends the current Pi session ID with every dedicated-model request", async () => {
+  const h = harness();
+  await h.client.complete(h.ctx, { messages: [] });
+  // A resumed session has a different ID, so each call reads it again.
+  h.ctx.sessionManager.getSessionId = () => "resumed-session";
+  await h.client.complete(h.ctx, { messages: [] });
+  expect(h.invoke.mock.calls.map(call => (call[2] as any).sessionId))
+    .toEqual(["test-session", "resumed-session"]);
+});
+
 test.each(["error", "aborted"])("records returned %s responses without discarding output", async stopReason => {
   const h = harness();
   h.invoke.mockResolvedValue({ stopReason, content: [], errorMessage: "provider failure" });
